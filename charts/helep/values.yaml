@@ -1,0 +1,78 @@
+global:
+  imageRegistry: ghcr.io/tambiemmanueltambi-droid/helep
+  imageTag: latest
+  kafkaBootstrap: helep-kafka-kafka-bootstrap:9092
+  jwtSecret: change-me-in-cluster-secret
+  ingressClassName: nginx
+  host: helep.local
+  storageClassName: hostpath
+
+user-service:
+  image:
+    repository: ghcr.io/tambiemmanueltambi-droid/helep/user-service
+  service:
+    port: 8001
+  config:
+    DB_PATH: /data/user.db
+    SERVICE_PORT: "8001"
+  secret:
+    JWT_SECRET: change-me-in-cluster-secret
+  ingress:
+    path: /user
+  persistence:
+    size: 1Gi
+
+sos-service:
+  image:
+    repository: ghcr.io/tambiemmanueltambi-droid/helep/sos-service
+  service:
+    port: 8002
+  config:
+    DB_PATH: /data/sos.db
+    SERVICE_PORT: "8002"
+  secret:
+    JWT_SECRET: change-me-in-cluster-secret
+  ingress:
+    path: /sos-api
+  persistence:
+    size: 1Gi
+
+dispatch-service:
+  image:
+    repository: ghcr.io/tambiemmanueltambi-droid/helep/dispatch-service
+  service:
+    port: 8003
+  config:
+    DB_PATH: /data/dispatch.db
+    SERVICE_PORT: "8003"
+    MATCHER: round_robin
+  ingress:
+    path: /dispatch
+  persistence:
+    size: 1Gi
+
+notification-service:
+  image:
+    repository: ghcr.io/tambiemmanueltambi-droid/helep/notification-service
+  service:
+    port: 8004
+  config:
+    DB_PATH: /data/notification.db
+    SERVICE_PORT: "8004"
+  ingress:
+    path: /notifications
+  persistence:
+    size: 1Gi
+
+analytics-service:
+  image:
+    repository: ghcr.io/tambiemmanueltambi-droid/helep/analytics-service
+  service:
+    port: 8005
+  config:
+    DB_PATH: /data/analytics.db
+    SERVICE_PORT: "8005"
+  ingress:
+    path: /analytics
+  persistence:
+    size: 1Gi

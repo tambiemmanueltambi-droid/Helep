@@ -89,4 +89,4 @@ The benefit is clear ownership. A schema change in analytics does not risk break
 
 ## Submission Note
 
-The matching strategy and circuit breaker code have been completed. The required infrastructure artifacts are included under `services/*/Dockerfile`, `helm/helep`, `k8s/strimzi`, `k8s/monitoring`, and `.github/workflows/ci-cd.yml`. This document should be exported as `patterns.pdf`.
+The matching strategy and circuit breaker code have been completed. The required infrastructure artifacts are included under `services/*/Dockerfile`, `helm/helep`, `k8s/strimzi`, `k8s/monitoring`, and `ci/Jenkinsfile`. This document should be exported as `patterns.pdf`.

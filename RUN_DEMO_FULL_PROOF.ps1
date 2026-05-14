@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Continue"
+$ErrorActionPreference = "Continue"
 Set-Location "C:\Users\EMMANUEL\DOWNLOADS\ICTU20233726-TAMBI_EMMANUEL_TAMBI-helep"
 
 function Section($name) {
@@ -92,12 +92,12 @@ Start-Process "http://localhost:19090/graph?g0.expr=helep_sos_triggers_total&g0.
 Start-Process "http://localhost:13001"
 
 Section "13. CI/CD pipeline proof"
-Write-Host "Local file proof: .github/workflows/ci-cd.yml"
-Get-Content .github/workflows/ci-cd.yml | Select-Object -First 80
-Write-Host "For a final green run, push this project to GitHub and open Actions. This cannot be made green locally without a remote GitHub run."
+Write-Host "Local file proof: ci/Jenkinsfile"
+Get-Content ci\Jenkinsfile | Select-Object -First 120
+Write-Host "For a final green run, open Jenkins, run this Jenkinsfile pipeline, and show the successful build."
 
 Section "Demo proof complete"
-Write-Host "Keep OBS recording while you show Prometheus/Grafana, PDFs, and GitHub Actions if available."
+Write-Host "Keep OBS recording while you show Prometheus/Grafana, PDFs, and Jenkins successful pipeline run if available."
 Write-Host "Press ENTER when finished to stop log tail and monitoring port-forwards."
 Read-Host | Out-Null
 Stop-PF $promPf

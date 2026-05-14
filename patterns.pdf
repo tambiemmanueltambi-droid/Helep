@@ -357,7 +357,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
 endobj
 11 0 obj
-<< /Length 371 >>
+<< /Length 358 >>
 stream
 BT
 /F1 10 Tf
@@ -368,9 +368,9 @@ BT
 0 -13 Td
 (infrastructure artifacts are included under `services/*/Dockerfile`, `helm/helep`,) Tj
 0 -13 Td
-(`k8s/strimzi`, `k8s/monitoring`, and `.github/workflows/ci-cd.yml`. This document should) Tj
+(`k8s/strimzi`, `k8s/monitoring`, and `ci/Jenkinsfile`. This document should be exported) Tj
 0 -13 Td
-(be exported as `patterns.pdf`.) Tj
+(as `patterns.pdf`.) Tj
 ET
 endstream
 endobj
@@ -391,5 +391,5 @@ xref
 trailer
 << /Size 12 /Root 1 0 R >>
 startxref
-10936
+10923
 %%EOF

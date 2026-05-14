@@ -10,7 +10,7 @@ Folder name requested: `Palma_HELL`
 - `helm/helep` - umbrella Helm chart with five service subcharts.
 - `k8s/strimzi` - Strimzi Kafka and KafkaTopic resources.
 - `k8s/monitoring` - Prometheus and Grafana manifests.
-- `.github/workflows/ci-cd.yml` - GitHub Actions build/test/deploy pipeline.
+- `ci/Jenkinsfile` - Jenkins declarative pipeline for lint, build, scan, push, deploy, smoke test, and prod approval.
 - `design-process-template.md` and `design.pdf` - Part G architecture design document.
 - `patterns-template.md` and `patterns.pdf` - Part H patterns-in-code document.
 - `DEMO_SCRIPT.md` - suggested recording steps for the required demo video.

@@ -702,12 +702,12 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 17 0 R >>
 endobj
 17 0 obj
-<< /Length 217 >>
+<< /Length 242 >>
 stream
 BT
 /F1 10 Tf
 54 738 Td
-(- GitHub Actions CI/CD pipeline.) Tj
+(- Jenkins declarative CI/CD pipeline in `ci/Jenkinsfile`.) Tj
 0 -13 Td
 (- `design.pdf`, `patterns.pdf`, and demo video still need to be uploaded to the Google) Tj
 0 -13 Td
@@ -738,5 +738,5 @@ xref
 trailer
 << /Size 18 /Root 1 0 R >>
 startxref
-19367
+19392
 %%EOF

@@ -1,0 +1,163 @@
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    ansiColor('xterm')
+    disableConcurrentBuilds()
+  }
+
+  environment {
+    REGISTRY = 'ghcr.io'
+    IMAGE_NAMESPACE = 'tambiemmanueltambi-droid/helep'
+    IMAGE_TAG = "${env.BUILD_NUMBER}"
+    CHART_DIR = './charts/helep'
+    DEV_NAMESPACE = 'helep'
+    PROD_NAMESPACE = 'prod'
+    KAFKA_BOOTSTRAP = 'helep-kafka-kafka-bootstrap:9092'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Lint Python') {
+      steps {
+        sh '''
+          python -m pip install --upgrade pip
+          python -m pip install ruff
+          ruff check services
+        '''
+      }
+    }
+
+    stage('Build Docker Images') {
+      matrix {
+        axes {
+          axis {
+            name 'SERVICE'
+            values 'user-service', 'sos-service', 'dispatch-service', 'notification-service', 'analytics-service'
+          }
+        }
+        stages {
+          stage('Build') {
+            steps {
+              sh '''
+                docker build \
+                  -t ${REGISTRY}/${IMAGE_NAMESPACE}/${SERVICE}:${IMAGE_TAG} \
+                  -t ${REGISTRY}/${IMAGE_NAMESPACE}/${SERVICE}:latest \
+                  services/${SERVICE}
+              '''
+            }
+          }
+        }
+      }
+    }
+
+    stage('Scan Images With Trivy') {
+      matrix {
+        axes {
+          axis {
+            name 'SERVICE'
+            values 'user-service', 'sos-service', 'dispatch-service', 'notification-service', 'analytics-service'
+          }
+        }
+        stages {
+          stage('Trivy HIGH+') {
+            steps {
+              sh '''
+                trivy image \
+                  --exit-code 1 \
+                  --severity HIGH,CRITICAL \
+                  --ignore-unfixed \
+                  ${REGISTRY}/${IMAGE_NAMESPACE}/${SERVICE}:${IMAGE_TAG}
+              '''
+            }
+          }
+        }
+      }
+    }
+
+    stage('Push To Registry') {
+      steps {
+        withCredentials([usernamePassword(
+          credentialsId: 'ghcr-credentials',
+          usernameVariable: 'REGISTRY_USER',
+          passwordVariable: 'REGISTRY_TOKEN'
+        )]) {
+          sh '''
+            echo "${REGISTRY_TOKEN}" | docker login ${REGISTRY} -u "${REGISTRY_USER}" --password-stdin
+            for SERVICE in user-service sos-service dispatch-service notification-service analytics-service; do
+              docker push ${REGISTRY}/${IMAGE_NAMESPACE}/${SERVICE}:${IMAGE_TAG}
+              docker push ${REGISTRY}/${IMAGE_NAMESPACE}/${SERVICE}:latest
+            done
+          '''
+        }
+      }
+    }
+
+    stage('Deploy To Dev Namespace') {
+      steps {
+        sh '''
+          kubectl create namespace ${DEV_NAMESPACE} --dry-run=client -o yaml | kubectl apply -f -
+          helm dependency build ${CHART_DIR}
+          helm upgrade --install helep ${CHART_DIR} \
+            -n ${DEV_NAMESPACE} \
+            --set global.imageTag=${IMAGE_TAG} \
+            --set global.kafkaBootstrap=${KAFKA_BOOTSTRAP}
+          kubectl rollout status deployment/user-service -n ${DEV_NAMESPACE} --timeout=180s
+          kubectl rollout status deployment/sos-service -n ${DEV_NAMESPACE} --timeout=180s
+          kubectl rollout status deployment/dispatch-service -n ${DEV_NAMESPACE} --timeout=180s
+          kubectl rollout status deployment/notification-service -n ${DEV_NAMESPACE} --timeout=180s
+          kubectl rollout status deployment/analytics-service -n ${DEV_NAMESPACE} --timeout=180s
+        '''
+      }
+    }
+
+    stage('Smoke Test /healthz') {
+      steps {
+        sh '''
+          for SERVICE in user-service:8001 sos-service:8002 dispatch-service:8003 notification-service:8004 analytics-service:8005; do
+            NAME="${SERVICE%:*}"
+            PORT="${SERVICE#*:}"
+            kubectl run "smoke-${NAME}-${BUILD_NUMBER}" \
+              -n ${DEV_NAMESPACE} \
+              --rm -i --restart=Never \
+              --image=curlimages/curl:8.11.1 \
+              --command -- curl -fsS "http://${NAME}:${PORT}/healthz"
+          done
+        '''
+      }
+    }
+
+    stage('Manual Approval For Prod') {
+      steps {
+        input(
+          message: 'Promote HELEP to the prod namespace?',
+          ok: 'Deploy to prod'
+        )
+      }
+    }
+
+    stage('Deploy To Prod Namespace') {
+      steps {
+        sh '''
+          kubectl create namespace ${PROD_NAMESPACE} --dry-run=client -o yaml | kubectl apply -f -
+          helm upgrade --install helep ${CHART_DIR} \
+            -n ${PROD_NAMESPACE} \
+            --set global.imageTag=${IMAGE_TAG} \
+            --set global.kafkaBootstrap=${KAFKA_BOOTSTRAP}
+        '''
+      }
+    }
+  }
+
+  post {
+    always {
+      sh 'docker logout ${REGISTRY} || true'
+    }
+  }
+}

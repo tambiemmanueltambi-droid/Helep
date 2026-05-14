@@ -218,5 +218,5 @@ flowchart TB
 - Kubernetes manifests for service runtime objects.
 - Strimzi Kafka and KafkaTopic CRDs.
 - Prometheus and Grafana manifests.
-- GitHub Actions CI/CD pipeline.
+- Jenkins declarative CI/CD pipeline in `ci/Jenkinsfile`.
 - `design.pdf`, `patterns.pdf`, and demo video still need to be uploaded to the Google Form after recording the cluster demo.
