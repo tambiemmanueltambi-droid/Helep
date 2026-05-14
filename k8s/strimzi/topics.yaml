@@ -1,0 +1,69 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: user.registered
+  labels:
+    strimzi.io/cluster: helep-kafka
+spec:
+  partitions: 3
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: sos.triggered
+  labels:
+    strimzi.io/cluster: helep-kafka
+spec:
+  partitions: 3
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: sos.cancelled
+  labels:
+    strimzi.io/cluster: helep-kafka
+spec:
+  partitions: 3
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: responder.assigned
+  labels:
+    strimzi.io/cluster: helep-kafka
+spec:
+  partitions: 3
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: responder.confirmed
+  labels:
+    strimzi.io/cluster: helep-kafka
+spec:
+  partitions: 3
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: safety.zone.entered
+  labels:
+    strimzi.io/cluster: helep-kafka
+spec:
+  partitions: 3
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: notification.sent
+  labels:
+    strimzi.io/cluster: helep-kafka
+spec:
+  partitions: 3
+  replicas: 1

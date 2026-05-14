@@ -1,0 +1,742 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 7 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 3464 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(HELEP Architecture Design Process Document) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Student: TAMBI EMMANUEL TAMBI) Tj
+0 -13 Td
+(Matricule: ICTU20233726) Tj
+0 -13 Td
+(Course: Software Architecture) Tj
+0 -13 Td
+(Deliverable: Part G - L4 Design Process Document) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(1. Project Specification) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(HELEP is an emergency management platform that lets citizens raise SOS incidents, lets) Tj
+0 -13 Td
+(dispatch locate and assign an available responder, sends simulated SMS or push) Tj
+0 -13 Td
+(notifications, and exposes analytics for police users. The system is designed as a) Tj
+0 -13 Td
+(24-hour capstone exercise, so the implementation focuses on a minimal but traceable) Tj
+0 -13 Td
+(architecture rather than a production-sized feature set. The primary users are citizens,) Tj
+0 -13 Td
+(responders, police users, and administrators. The business value is faster incident) Tj
+0 -13 Td
+(reporting, safer responder coordination, auditable emergency workflows, and a foundation) Tj
+0 -13 Td
+(that can be scaled from a local demonstration into a Kubernetes deployment.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(2. Requirements Analysis) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(2.1 Functional Requirements) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+( |   |  Requirement  |  Implementation Trace  |) Tj
+0 -13 Td
+( | --- | ------------- | ---------------------- |) Tj
+0 -13 Td
+( |  F1  |  Citizens, responders, and police users can register and authenticate.  |) Tj
+0 -13 Td
+(`services/user-service/app/main.py:96`, `services/user-service/app/main.py:108`  |) Tj
+0 -13 Td
+( |  F2  |  Authenticated citizens can maintain emergency contacts.  |  `services/user-) Tj
+0 -13 Td
+(service/app/main.py:126`, `services/user-service/app/main.py:132`  |) Tj
+0 -13 Td
+( |  F3  |  A citizen can trigger an SOS with location, mode, and simulated media.  |) Tj
+0 -13 Td
+(`services/sos-service/app/main.py:79`  |) Tj
+0 -13 Td
+( |  F4  |  A citizen can cancel an active SOS.  |  `services/sos-) Tj
+0 -13 Td
+(service/app/main.py:103`  |) Tj
+0 -13 Td
+( |  F5  |  Dispatch assigns one available responder to an incident.  |) Tj
+0 -13 Td
+(`services/dispatch-service/app/main.py:62`, `services/dispatch-service/app/db.py:71`  |) Tj
+0 -13 Td
+( |  F6  |  Dispatch can release a responder when the saga is compensated.  |) Tj
+0 -13 Td
+(`services/dispatch-service/app/main.py:96`  |) Tj
+0 -13 Td
+( |  F7  |  Notification service sends simulated SMS or push alerts.  |) Tj
+0 -13 Td
+(`services/notification-service/app/main.py:52`  |) Tj
+0 -13 Td
+( |  F8  |  Analytics service records events and exposes police statistics.  |) Tj
+0 -13 Td
+(`services/analytics-service/app/main.py:40`, `services/analytics-service/app/main.py:76`) Tj
+0 -13 Td
+(|) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(2.2 Non-Functional Requirements) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+( |  Quality Attribute  |  Measurable Acceptance Criterion  |) Tj
+0 -13 Td
+( | ------------------- | --------------------------------- |) Tj
+0 -13 Td
+( |  Availability  |  With two replicas for each FastAPI service, at least one pod) Tj
+0 -13 Td
+(remains available during a single pod failure. Kubernetes HPA is configured in) Tj
+0 -13 Td
+(`helm/helep/charts/user-service/templates/hpa.yaml:2` and replicated across subcharts.) Tj
+0 -13 Td
+(|) Tj
+0 -13 Td
+( |  Usability  |  Each public service exposes predictable JSON APIs, `/healthz`,) Tj
+0 -13 Td
+(`/readyz`, and `/metrics`; a smoke test can complete signup and SOS trigger using simple) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 3570 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(HTTP calls.  |) Tj
+0 -13 Td
+( |  Confidentiality  |  JWT secrets are injected through Kubernetes Secrets, as shown in) Tj
+0 -13 Td
+(`helm/helep/charts/user-service/templates/secret.yaml:1`; plaintext secrets are not) Tj
+0 -13 Td
+(hard-coded into route handlers.  |) Tj
+0 -13 Td
+( |  Integrity  |  Passwords are bcrypt-hashed and responder assignment uses an atomic) Tj
+0 -13 Td
+(claim to prevent double dispatch: `services/dispatch-service/app/db.py:71`.  |) Tj
+0 -13 Td
+( |  Reliability  |  Kafka consumers disable auto-commit and commit only after handler) Tj
+0 -13 Td
+(success: `services/dispatch-service/app/events.py:112`, `services/dispatch-) Tj
+0 -13 Td
+(service/app/events.py:127`.  |) Tj
+0 -13 Td
+( |  Scalability  |  Kafka topics use three partitions and services run behind Kubernetes) Tj
+0 -13 Td
+(Deployments, allowing consumer-group scaling. See `k8s/strimzi/topics.yaml:2`.  |) Tj
+0 -13 Td
+( |  Compatibility  |  Services are containerized using Python 3.12 slim images and) Tj
+0 -13 Td
+(deployed through Helm, which works across conformant Kubernetes clusters.  |) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(2.3 Constraints and Architectural Risks) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The first constraint is single response at any moment. The risk is double assignment if) Tj
+0 -13 Td
+(two dispatch replicas process duplicate or retried events. HELEP addresses this with an) Tj
+0 -13 Td
+(assignment primary key and atomic responder update in `services/dispatch-) Tj
+0 -13 Td
+(service/app/db.py:71`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The second constraint is fast notification after an SOS trigger. The risk is high) Tj
+0 -13 Td
+(latency if services synchronously call each other. HELEP avoids synchronous fan-out by) Tj
+0 -13 Td
+(publishing small Kafka events keyed by `incident_id`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The third constraint is the 24-hour build budget. The risk is over-engineering. SQLite) Tj
+0 -13 Td
+(per service, simulated SMS, and Helm templates keep the scope realistic while still) Tj
+0 -13 Td
+(demonstrating the required architectural concepts.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(3. Architectural Drivers and ASRs) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(ASR 1: Emergency workflow reliability. SOS events must not be lost silently, and) Tj
+0 -13 Td
+(responder assignment must be idempotent. This is architecturally significant because it) Tj
+0 -13 Td
+(drives Kafka, manual consumer commits, assignment uniqueness, and the circuit breaker in) Tj
+0 -13 Td
+(`services/dispatch-service/app/events.py:59`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(ASR 2: Independent scalability. SOS traffic, notifications, and analytics may grow at) Tj
+0 -13 Td
+(different rates. This drives microservices, consumer groups, HPAs, and partitioned) Tj
+0 -13 Td
+(topics. For example, analytics consumes every event stream independently from dispatch) Tj
+0 -13 Td
+(and notification.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(ASR 3: Security and privacy. User identity and emergency data require authenticated) Tj
+0 -13 Td
+(access and secret management. This drives JWT usage in `user-service` and `sos-service`,) Tj
+0 -13 Td
+(Kubernetes Secret templates, and NetworkPolicy default deny rules in) Tj
+0 -13 Td
+(`helm/helep/charts/user-service/templates/networkpolicy.yaml:2`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(4. Component Identification) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(4.1 SRS-Listed Components) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The SRS implies user management, emergency triggering, incident response, localization,) Tj
+0 -13 Td
+(alert management, delivery notification, feedback/review, and analytics/statistics.) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3631 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+() Tj
+0 -13 Td
+(4.2 Service Decomposition) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+( |  SRS Component  |  HELEP Service  |  Justification  |) Tj
+0 -13 Td
+( | --------------- | --------------- | --------------- |) Tj
+0 -13 Td
+( |  User Management  |  `user-service`  |  Identity, JWT, credibility, and contacts) Tj
+0 -13 Td
+(share the same user data boundary.  |) Tj
+0 -13 Td
+( |  Emergency Component  |  `sos-service`  |  SOS creation and cancellation form the) Tj
+0 -13 Td
+(incident write boundary.  |) Tj
+0 -13 Td
+( |  Incident Report and Response  |  `sos-service` + `dispatch-service`  |  Triggering) Tj
+0 -13 Td
+(belongs to the citizen workflow; assignment belongs to responder coordination.  |) Tj
+0 -13 Td
+( |  Localization  |  `dispatch-service`  |  Location matching is part of responder) Tj
+0 -13 Td
+(selection.  |) Tj
+0 -13 Td
+( |  Alert Management  |  `dispatch-service` + `notification-service`  |  Dispatch) Tj
+0 -13 Td
+(decides what alert is needed; notification delivers it.  |) Tj
+0 -13 Td
+( |  Alert Delivery  |  `notification-service`  |  Delivery is simulated but isolated for) Tj
+0 -13 Td
+(later SMS/push integration.  |) Tj
+0 -13 Td
+( |  Feedback and Review  |  Out of scope  |  Excluded to keep the 24-hour scope) Tj
+0 -13 Td
+(realistic.  |) Tj
+0 -13 Td
+( |  Analytics and Statistics  |  `analytics-service`  |  A separate read model protects) Tj
+0 -13 Td
+(operational services from reporting load.  |) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(5. Architectural Style Choice and Justification) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Microservices plus event-driven messaging are prescribed and are appropriate for HELEP.) Tj
+0 -13 Td
+(Emergency workflows have natural boundaries: identity, incident capture, dispatch,) Tj
+0 -13 Td
+(notification, and analytics can fail or scale independently. Kafka decouples services so) Tj
+0 -13 Td
+(that analytics or notification downtime does not block SOS intake. The style also) Tj
+0 -13 Td
+(supports choreography: each service reacts to events it owns instead of a central) Tj
+0 -13 Td
+(orchestrator becoming a bottleneck.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Alternative 1: A modular monolith would be simpler to deploy and easier for a small team) Tj
+0 -13 Td
+(to debug. However, it would struggle with independent scaling and would couple) Tj
+0 -13 Td
+(analytics, dispatch, and notification latency to the same process. It could satisfy the) Tj
+0 -13 Td
+(demonstration features, but it would weaken the availability and scalability NFRs.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Alternative 2: A synchronous SOA design with REST calls between services would preserve) Tj
+0 -13 Td
+(service boundaries but create request-chain fragility. If notification or analytics is) Tj
+0 -13 Td
+(slow, the SOS transaction would wait or fail. That is a poor fit for emergency) Tj
+0 -13 Td
+(workflows. Kafka gives at-least-once delivery and retry behavior without blocking the) Tj
+0 -13 Td
+(citizen-facing request.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(6. Architectural Patterns Applied) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The build uses a choreographed saga, Pub/Sub, Repository, Strategy, Outbox-lite, Circuit) Tj
+0 -13 Td
+(Breaker, CQRS/read model, Bulkhead isolation, API Gateway via Ingress, and default-deny) Tj
+0 -13 Td
+(NetworkPolicy. The code-level evidence is expanded in Part H. The new Strategy) Tj
+0 -13 Td
+(implementation is `RoundRobinMatcher` in `services/dispatch-service/app/matching.py:58`.) Tj
+0 -13 Td
+(The new Circuit Breaker implementation starts at `services/user-) Tj
+0 -13 Td
+(service/app/events.py:59` and is replicated across services.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(7. Architecture Decision Records) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 2455 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+() Tj
+0 -13 Td
+(ADR-001: Key Kafka Saga Events by Incident ID) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Context) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(HELEP must process all events for one SOS in order, especially trigger, cancel,) Tj
+0 -13 Td
+(responder assigned, responder confirmed, and notification sent.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Decision) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(All saga-critical events are published with the `incident_id` as Kafka key where) Tj
+0 -13 Td
+(available. Topics are pre-created through Strimzi with three partitions in) Tj
+0 -13 Td
+(`k8s/strimzi/topics.yaml:2`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Consequences) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Events for one incident remain ordered within one Kafka partition. Multiple incidents) Tj
+0 -13 Td
+(can still be processed in parallel. The design depends on handlers being idempotent) Tj
+0 -13 Td
+(because Kafka is at-least-once rather than exactly-once.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Alternatives Considered) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Random partitioning would increase parallelism but risk out-of-order cancellation and) Tj
+0 -13 Td
+(assignment. A single partition would preserve order globally but reduce throughput.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(ADR-002: Use SQLite Per Service for the Capstone) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Context) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The exercise must demonstrate service ownership and Kubernetes persistence without) Tj
+0 -13 Td
+(requiring a full database cluster.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Decision) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Each service owns a SQLite database mounted through a PVC. Repository modules such as) Tj
+0 -13 Td
+(`services/user-service/app/db.py:13` hide storage details from route handlers.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Consequences) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The design avoids a shared database anti-pattern and is easy to run locally. The) Tj
+0 -13 Td
+(limitation is write concurrency and production durability; a future version should) Tj
+0 -13 Td
+(migrate to Postgres per bounded context or a managed database.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Alternatives Considered) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A shared Postgres instance would simplify deployment but couple schemas. A database per) Tj
+0 -13 Td
+(service in Postgres would be more production-ready but heavier for a 24-hour capstone.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(ADR-003: Use an Umbrella Helm Chart with Service Subcharts) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Context) Tj
+0 -13 Td
+() Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 2454 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(The submission needs repeatable Kubernetes installation for five similar services, each) Tj
+0 -13 Td
+(requiring Deployment, Service, Ingress, ConfigMap, Secret, HPA, PVC, and NetworkPolicy.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Decision) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Use `helm/helep/Chart.yaml:1` as the umbrella chart and one subchart per service under) Tj
+0 -13 Td
+(`helm/helep/charts`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Consequences) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The deployment is consistent and one command can install the platform. The cost is) Tj
+0 -13 Td
+(repeated YAML templates across subcharts. A future improvement would extract a shared) Tj
+0 -13 Td
+(library chart.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(#Alternatives Considered) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Separate charts would isolate releases but make the demo harder. Raw manifests would be) Tj
+0 -13 Td
+(explicit but less configurable.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(8. Trade-Offs and Improvement Perspectives) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Weak point 1: SQLite with multi-replica pods is acceptable for demonstration but not) Tj
+0 -13 Td
+(ideal for production write scaling. The fix is to migrate each service to its own) Tj
+0 -13 Td
+(Postgres database or managed SQL service.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Weak point 2: The outbox is "lite" because a database write and Kafka publish are) Tj
+0 -13 Td
+(adjacent but not transactionally coupled. A real outbox table and relay worker would) Tj
+0 -13 Td
+(guarantee recovery when publish fails after persistence.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Weak point 3: Notification delivery is simulated and has no provider retry policy. A) Tj
+0 -13 Td
+(production version should add SMS/push provider adapters, retry queues, dead-letter) Tj
+0 -13 Td
+(topics, and delivery status webhooks.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(9. Diagrams) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(9.1 Service Decomposition) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(```mermaid) Tj
+0 -13 Td
+(flowchart LR) Tj
+0 -13 Td
+(  Citizen[Citizen] --> User[user-service]) Tj
+0 -13 Td
+(  Citizen --> SOS[sos-service]) Tj
+0 -13 Td
+(  SOS --> Kafka[\(Kafka\)]) Tj
+0 -13 Td
+(  Kafka --> Dispatch[dispatch-service]) Tj
+0 -13 Td
+(  Dispatch --> Kafka) Tj
+0 -13 Td
+(  Kafka --> Notification[notification-service]) Tj
+0 -13 Td
+(  Kafka --> Analytics[analytics-service]) Tj
+0 -13 Td
+(  Police[Police User] --> Analytics) Tj
+0 -13 Td
+(```) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(9.2 Saga Flow) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(```mermaid) Tj
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 2094 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(sequenceDiagram) Tj
+0 -13 Td
+(  participant C as Citizen) Tj
+0 -13 Td
+(  participant S as sos-service) Tj
+0 -13 Td
+(  participant K as Kafka) Tj
+0 -13 Td
+(  participant D as dispatch-service) Tj
+0 -13 Td
+(  participant N as notification-service) Tj
+0 -13 Td
+(  participant A as analytics-service) Tj
+0 -13 Td
+(  C->>S: POST /sos) Tj
+0 -13 Td
+(  S->>K: sos.triggered) Tj
+0 -13 Td
+(  K->>D: consume event) Tj
+0 -13 Td
+(  D->>K: responder.assigned) Tj
+0 -13 Td
+(  K->>N: send simulated alert) Tj
+0 -13 Td
+(  N->>K: notification.sent) Tj
+0 -13 Td
+(  K->>A: update read model) Tj
+0 -13 Td
+(```) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(9.3 Kubernetes Deployment View) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(```mermaid) Tj
+0 -13 Td
+(flowchart TB) Tj
+0 -13 Td
+(  Ingress[Ingress Controller] --> U[user-service pods]) Tj
+0 -13 Td
+(  Ingress --> S[sos-service pods]) Tj
+0 -13 Td
+(  Ingress --> D[dispatch-service pods]) Tj
+0 -13 Td
+(  Ingress --> N[notification-service pods]) Tj
+0 -13 Td
+(  Ingress --> A[analytics-service pods]) Tj
+0 -13 Td
+(  U --> KU[\(PVC user.db\)]) Tj
+0 -13 Td
+(  S --> KS[\(PVC sos.db\)]) Tj
+0 -13 Td
+(  D --> KD[\(PVC dispatch.db\)]) Tj
+0 -13 Td
+(  N --> KN[\(PVC notification.db\)]) Tj
+0 -13 Td
+(  A --> KA[\(PVC analytics.db\)]) Tj
+0 -13 Td
+(  U --> K[\(Strimzi Kafka\)]) Tj
+0 -13 Td
+(  S --> K) Tj
+0 -13 Td
+(  D --> K) Tj
+0 -13 Td
+(  N --> K) Tj
+0 -13 Td
+(  A --> K) Tj
+0 -13 Td
+(  Prom[Prometheus] --> U) Tj
+0 -13 Td
+(  Prom --> S) Tj
+0 -13 Td
+(  Prom --> D) Tj
+0 -13 Td
+(  Prom --> N) Tj
+0 -13 Td
+(  Prom --> A) Tj
+0 -13 Td
+(  Grafana[Grafana] --> Prom) Tj
+0 -13 Td
+(```) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(10. Submission Checklist) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- Completed design document with student name and matricule.) Tj
+0 -13 Td
+(- Completed code tasks: Circuit Breaker and third Strategy.) Tj
+0 -13 Td
+(- Dockerfiles for all five services.) Tj
+0 -13 Td
+(- Helm umbrella chart and service subcharts.) Tj
+0 -13 Td
+(- Kubernetes manifests for service runtime objects.) Tj
+0 -13 Td
+(- Strimzi Kafka and KafkaTopic CRDs.) Tj
+0 -13 Td
+(- Prometheus and Grafana manifests.) Tj
+ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 217 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(- GitHub Actions CI/CD pipeline.) Tj
+0 -13 Td
+(- `design.pdf`, `patterns.pdf`, and demo video still need to be uploaded to the Google) Tj
+0 -13 Td
+(Form after recording the cluster demo.) Tj
+ET
+endstream
+endobj
+xref
+0 18
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000155 00000 n 
+0000000225 00000 n 
+0000000351 00000 n 
+0000003867 00000 n 
+0000003993 00000 n 
+0000007615 00000 n 
+0000007741 00000 n 
+0000011424 00000 n 
+0000011552 00000 n 
+0000014060 00000 n 
+0000014188 00000 n 
+0000016695 00000 n 
+0000016823 00000 n 
+0000018970 00000 n 
+0000019098 00000 n 
+trailer
+<< /Size 18 /Root 1 0 R >>
+startxref
+19367
+%%EOF

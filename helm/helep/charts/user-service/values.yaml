@@ -1,0 +1,28 @@
+replicaCount: 2
+image:
+  repository: ghcr.io/matrix30/helep/user-service
+  tag: ""
+  pullPolicy: IfNotPresent
+service:
+  port: 8001
+config:
+  DB_PATH: /data/user.db
+  SERVICE_PORT: "8001"
+secret:
+  JWT_SECRET: change-me-in-cluster-secret
+ingress:
+  enabled: true
+  path: /user
+persistence:
+  size: 1Gi
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

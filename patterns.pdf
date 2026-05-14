@@ -1,0 +1,395 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 3248 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(HELEP Patterns-in-Code Document) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Student: TAMBI EMMANUEL TAMBI) Tj
+0 -13 Td
+(Matricule: ICTU20233726) Tj
+0 -13 Td
+(Deliverable: Part H - L3 Patterns-in-Code Document) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Part A - Pre-Implemented Patterns) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A.1 Choreographed Saga) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The saga starts when the citizen triggers an SOS in `services/sos-) Tj
+0 -13 Td
+(service/app/main.py:79`. The SOS service persists the incident, then publishes) Tj
+0 -13 Td
+(`sos.triggered`. Dispatch consumes the event through `services/dispatch-) Tj
+0 -13 Td
+(service/app/main.py:52` and assigns a responder in `services/dispatch-) Tj
+0 -13 Td
+(service/app/main.py:62`. Notification reacts to `responder.assigned`,) Tj
+0 -13 Td
+(`safety.zone.entered`, or offline `sos.triggered` events in `services/notification-) Tj
+0 -13 Td
+(service/app/main.py:52`. Analytics consumes every stream in `services/analytics-) Tj
+0 -13 Td
+(service/app/main.py:40`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The compensation step is cancellation. `services/sos-service/app/main.py:103` publishes) Tj
+0 -13 Td
+(`sos.cancelled`; `services/dispatch-service/app/main.py:96` releases the assignment and) Tj
+0 -13 Td
+(emits `responder.confirmed` with status `RELEASED`. The rolled-back state is the busy) Tj
+0 -13 Td
+(responder flag and the assignment status.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A.2 Pub/Sub via Apache Kafka) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Each service uses the shared Kafka helper pattern. The producer and consumer are built) Tj
+0 -13 Td
+(with `aiokafka`, visible in `services/dispatch-service/app/events.py:20`. Consumers use) Tj
+0 -13 Td
+(explicit consumer groups and disable auto-commit in `services/dispatch-) Tj
+0 -13 Td
+(service/app/events.py:112`. The important reliability rule is that the consumer commits) Tj
+0 -13 Td
+(only after the handler succeeds, shown in `services/dispatch-service/app/events.py:127`.) Tj
+0 -13 Td
+(If processing fails, the offset is not committed and Kafka can redeliver the message,) Tj
+0 -13 Td
+(giving at-least-once delivery.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Partition keying matters because all saga events for one SOS should be ordered. The) Tj
+0 -13 Td
+(implementation publishes saga events using `key=iid` in `services/sos-) Tj
+0 -13 Td
+(service/app/main.py:93`, and Strimzi topics are pre-created in) Tj
+0 -13 Td
+(`k8s/strimzi/topics.yaml:2` with three partitions.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A.3 Repository) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Each service hides SQLite behind an `app/db.py` module. The connection boundary starts) Tj
+0 -13 Td
+(in `services/user-service/app/db.py:13`, and schema creation begins at `services/user-) Tj
+0 -13 Td
+(service/app/db.py:27`. Route handlers call repository functions such as `find_by_id` in) Tj
+0 -13 Td
+(`services/user-service/app/db.py:59` instead of writing SQL directly.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(This matters because direct SQLite calls in route handlers would mix HTTP concerns,) Tj
+0 -13 Td
+(persistence, migrations, and transaction handling. The repository pattern keeps changes) Tj
+0 -13 Td
+(to storage local and makes the architecture easier to explain and test.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A.4 Strategy) Tj
+0 -13 Td
+() Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 3265 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(Responder matching is implemented with the Strategy pattern in `services/dispatch-) Tj
+0 -13 Td
+(service/app/matching.py`. `NearestMatcher` chooses the closest responder,) Tj
+0 -13 Td
+(`CredibilityWeightedMatcher` balances distance and credibility, and the selected) Tj
+0 -13 Td
+(strategy is chosen through the `MATCHER` environment variable in `services/dispatch-) Tj
+0 -13 Td
+(service/app/matching.py:73`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(I added a third strategy, `RoundRobinMatcher`, in `services/dispatch-) Tj
+0 -13 Td
+(service/app/matching.py:58`. It rotates through the currently free responders to) Tj
+0 -13 Td
+(distribute work more evenly. It is activated by setting `MATCHER=round_robin`, which is) Tj
+0 -13 Td
+(configured in the Helm values at `helm/helep/values.yaml:44`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A.5 Outbox-Lite) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The SOS trigger handler persists the incident and then publishes the event in the same) Tj
+0 -13 Td
+(async route block: `services/sos-service/app/main.py:88` and `services/sos-) Tj
+0 -13 Td
+(service/app/main.py:89`. This is called Outbox-lite because the business write and) Tj
+0 -13 Td
+(message publish are close together and easy to reason about, but they are not one) Tj
+0 -13 Td
+(durable atomic transaction.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A real outbox would add an `outbox_events` table, write the business row and outbox row) Tj
+0 -13 Td
+(in one database transaction, and let a relay worker publish to Kafka with retry and) Tj
+0 -13 Td
+(dead-letter handling. The trade-off is more code and operational complexity.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(A.6 Circuit Breaker) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The completed circuit breaker is implemented in every service's `events.py`. In) Tj
+0 -13 Td
+(`services/user-service/app/events.py:59`, the breaker starts with a fail threshold and) Tj
+0 -13 Td
+(reset timeout. `allow\(\)` in `services/user-service/app/events.py:67` implements CLOSED,) Tj
+0 -13 Td
+(OPEN, and HALF_OPEN behavior. `record_success\(\)` in `services/user-) Tj
+0 -13 Td
+(service/app/events.py:79` closes the circuit after a successful trial.) Tj
+0 -13 Td
+(`record_failure\(\)` in `services/user-service/app/events.py:84` opens the circuit after) Tj
+0 -13 Td
+(repeated failures or a failed half-open trial.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Transitions:) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- CLOSED -> OPEN when failures reach the configured threshold.) Tj
+0 -13 Td
+(- OPEN -> HALF_OPEN when `reset_after_s` has elapsed.) Tj
+0 -13 Td
+(- HALF_OPEN -> CLOSED when the next publish succeeds.) Tj
+0 -13 Td
+(- HALF_OPEN -> OPEN when the trial publish fails.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The publish path checks the breaker before sending Kafka messages in `services/user-) Tj
+0 -13 Td
+(service/app/events.py:91`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Part B - Patterns Added) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(B.1 CQRS / Separate Read Model) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Pattern location: `services/analytics-service/app/main.py:40` and `services/analytics-) Tj
+0 -13 Td
+(service/app/db.py:27`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(HELEP writes operational incident and assignment data in the source services, but) Tj
+0 -13 Td
+(analytics builds its own read model from events. The police-facing endpoints read from) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3134 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+(analytics tables through `services/analytics-service/app/main.py:76`,) Tj
+0 -13 Td
+(`services/analytics-service/app/main.py:81`, and `services/analytics-) Tj
+0 -13 Td
+(service/app/main.py:86`. This separates command processing from reporting queries.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Problem solved: analytics queries and heatmap statistics do not slow down SOS intake or) Tj
+0 -13 Td
+(dispatch assignment.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Trade-off: the analytics view is eventually consistent. A direct query against) Tj
+0 -13 Td
+(operational tables would be fresher but would couple service databases.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(B.2 Bulkhead Isolation) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Pattern location: Kafka consumer group names in `services/dispatch-) Tj
+0 -13 Td
+(service/app/main.py:32`, `services/notification-service/app/main.py:23`, and) Tj
+0 -13 Td
+(`services/analytics-service/app/main.py:22`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Each service has its own consumer group, so failure or backlog in analytics does not) Tj
+0 -13 Td
+(block dispatch or notification. This is a bulkhead because each service gets an isolated) Tj
+0 -13 Td
+(consumption lane over the same Kafka topics.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Problem solved: one slow service cannot consume all processing capacity or force every) Tj
+0 -13 Td
+(workflow to fail.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Trade-off: each group receives its own copy of events, so Kafka storage and network use) Tj
+0 -13 Td
+(increase compared with a single shared consumer.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(B.3 API Gateway / Ingress) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Pattern location: `helm/helep/charts/user-service/templates/ingress.yaml:3`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Each service subchart exposes an Ingress resource. This gives clients a stable HTTP) Tj
+0 -13 Td
+(entry point while keeping service pods internal. The gateway can later add TLS,) Tj
+0 -13 Td
+(authentication policies, rate limits, or path rewrites.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Problem solved: users do not need to know internal Kubernetes service names or pod IPs.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Trade-off: the ingress controller becomes another runtime dependency that must be) Tj
+0 -13 Td
+(monitored and secured.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Part C - Anti-Pattern Avoided) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(HELEP avoids the shared database anti-pattern. Each service has its own repository and) Tj
+0 -13 Td
+(database file: for example `services/user-service/app/db.py:13`, `services/sos-) Tj
+0 -13 Td
+(service/app/db.py:13`, `services/dispatch-service/app/db.py:13`, `services/notification-) Tj
+0 -13 Td
+(service/app/db.py:13`, and `services/analytics-service/app/db.py:13`. Kubernetes) Tj
+0 -13 Td
+(reinforces this through a PVC per service, represented by `helm/helep/charts/user-) Tj
+0 -13 Td
+(service/templates/pvc.yaml:1` and copied across the service subcharts.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(The benefit is clear ownership. A schema change in analytics does not risk breaking) Tj
+0 -13 Td
+(dispatch, and responder assignment remains inside the dispatch bounded context.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Submission Note) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 371 >>
+stream
+BT
+/F1 10 Tf
+54 738 Td
+() Tj
+0 -13 Td
+(The matching strategy and circuit breaker code have been completed. The required) Tj
+0 -13 Td
+(infrastructure artifacts are included under `services/*/Dockerfile`, `helm/helep`,) Tj
+0 -13 Td
+(`k8s/strimzi`, `k8s/monitoring`, and `.github/workflows/ci-cd.yml`. This document should) Tj
+0 -13 Td
+(be exported as `patterns.pdf`.) Tj
+ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000134 00000 n 
+0000000204 00000 n 
+0000000330 00000 n 
+0000003630 00000 n 
+0000003756 00000 n 
+0000007073 00000 n 
+0000007199 00000 n 
+0000010385 00000 n 
+0000010513 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+10936
+%%EOF
