@@ -2,9 +2,9 @@ name: HELEP CI/CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, completed_work]
   pull_request:
-    branches: [main]
+    branches: [main, completed_work]
   workflow_dispatch:
 
 env:
